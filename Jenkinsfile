@@ -27,7 +27,7 @@ pipeline {
       // Pass JENKINS_EMAIL_SUBJECT_PREFIX and JENKINS_DEFAULT_EMAIL_RECIPIENTS
       // into container as "env" arguments, so they are available inside the
       // Docker container
-      args '--env JENKINS_DEFAULT_EMAIL_RECIPIENTS=$JENKINS_DEFAULT_EMAIL_RECIPIENTS --env JENKINS_EMAIL_SUBJECT_PREFIX=$JENKINS_EMAIL_SUBJECT_PREFIX'
+      args '-u root --env JENKINS_DEFAULT_EMAIL_RECIPIENTS=$JENKINS_DEFAULT_EMAIL_RECIPIENTS --env JENKINS_EMAIL_SUBJECT_PREFIX=$JENKINS_EMAIL_SUBJECT_PREFIX'
     }
   }
 
@@ -91,30 +91,18 @@ pipeline {
           EMAIL_SUBJECT = EMAIL_SUBJECT.replaceAll('GIT_BRANCH_PLACEHOLDER - ', ACTUAL_GIT_BRANCH )
           EMAIL_CONTENT = EMAIL_CONTENT.replaceAll('GIT_BRANCH_PLACEHOLDER - ', ACTUAL_GIT_BRANCH )
         }
-        sh 'python -m venv .venv'
       }
     }
 
     stage('build') {
       steps {
-        sh '''
-          apt-get update && apt-get install -y git && apt-get clean
-          . .venv/bin/activate
-
-          pip install -e . --group dev
-
-          # install patched version of python-edtf (see https://umd-dit.atlassian.net/browse/LIBFCREPO-1633)
-          pip install --force-reinstall git+https://github.com/peichman-umd/python-edtf.git@68f0b36deee03a355e6bec9f255d718f0d9f032b
-        '''
+          sh 'uv sync'
       }
     }
 
     stage('test') {
       steps {
-        sh '''
-          . .venv/bin/activate
-          pytest -v --junitxml=reports/results.xml -o junit_family=xunit1 --cov-report=xml:coverage.xml --cov-report html:coverage --cov src
-        '''
+        sh 'uv run pytest -v --junitxml=reports/results.xml -o junit_family=xunit1 --cov-report=xml:coverage.xml --cov-report html:coverage --cov src'
       }
       post {
         always {
@@ -130,10 +118,7 @@ pipeline {
         //
         // Using `--exit-zero` argument to "ruff", so that a success exit code
         // is returned even if there are lint violations detected.
-        sh '''
-          . .venv/bin/activate
-          ruff check --output-format pylint --exit-zero
-        '''
+        sh 'uv run ruff check --output-format pylint --exit-zero'
       }
       post {
         always {
