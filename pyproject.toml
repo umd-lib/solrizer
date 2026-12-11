@@ -13,7 +13,6 @@ name = "solrizer"
 dynamic = ["version"]
 dependencies = [
     "beautifulsoup4",
-    "certifi>=2026.10.19",
     "codetiming",
     "configurenv",
     "edtf>=5.0.1",
@@ -57,6 +56,11 @@ dev = [
     "pytest-datadir",
     "pycodestyle",
     "ruff",
+]
+
+[tool.uv]
+constraint-dependencies = [
+    "certifi>=2026.10.19",
 ]
 
 [project.scripts]

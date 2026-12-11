@@ -2,6 +2,9 @@ version = 1
 revision = 5
 requires-python = ">=3.14.9"
 
+[manifest]
+constraints = [{ name = "certifi", specifier = ">=2026.10.19" }]
+
 [[package]]
 name = "argparse"
 version = "1.4.0"
@@ -1364,7 +1367,6 @@ name = "solrizer"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
-    { name = "certifi" },
     { name = "codetiming" },
     { name = "configurenv" },
     { name = "edtf" },
@@ -1408,7 +1410,6 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "beautifulsoup4" },
-    { name = "certifi", specifier = ">=2026.10.19" },
     { name = "codetiming" },
     { name = "configurenv" },
     { name = "edtf", specifier = ">=5.0.1" },
